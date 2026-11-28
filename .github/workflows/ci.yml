@@ -14,7 +14,20 @@ jobs:
         run: xcrun swift --version
       - name: Build
         run: xcrun swift build
-      - name: Test
-        run: xcrun swift test
+      - name: Build tests
+        run: xcrun swift build --build-tests
+      - name: Test SkeyCore
+        if: ${{ !cancelled() }}
+        run: xcrun swift test --skip-build --filter SkeyCoreTests
+      - name: Test SkeyPlatform
+        if: ${{ !cancelled() }}
+        run: xcrun swift test --skip-build --filter SkeyPlatformTests
+      - name: Test SkeyModes
+        if: ${{ !cancelled() }}
+        run: xcrun swift test --skip-build --filter SkeyModesTests
+      - name: Test app
+        if: ${{ !cancelled() }}
+        run: xcrun swift test --skip-build --filter SkeyAppTests
       - name: Build app bundle
+        if: ${{ !cancelled() }}
         run: ./scripts/build-app.sh release
