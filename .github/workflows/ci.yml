@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: xcrun swift --version
+      - name: Build
+        run: xcrun swift build
+      - name: Test
+        run: xcrun swift test
+      - name: Build app bundle
+        run: ./scripts/build-app.sh release

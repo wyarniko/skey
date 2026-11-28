@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the app version
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
+          if [[ "v$version" != "$GITHUB_REF_NAME" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match CFBundleShortVersionString $version" >&2
+            exit 1
+          fi
+
+      - name: Test
+        run: xcrun swift test
+
+      - name: Build app bundle
+        run: ./scripts/build-app.sh release
+
+      - name: Package
+        run: |
+          cd build
+          ditto -c -k --keepParent skey.app "skey-$GITHUB_REF_NAME-macos-arm64.zip"
+          shasum -a 256 "skey-$GITHUB_REF_NAME-macos-arm64.zip" > "skey-$GITHUB_REF_NAME-macos-arm64.zip.sha256"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          Apple Silicon build of skey, ad-hoc signed and not notarized.
+
+          **Install:** unzip, move `skey.app` to `/Applications`, then clear the quarantine flag once:
+
+          ```bash
+          xattr -dr com.apple.quarantine /Applications/skey.app
+          ```
+
+          (or right-click the app → Open). Then grant Accessibility access when skey asks.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" \
+            "build/skey-$GITHUB_REF_NAME-macos-arm64.zip" \
+            "build/skey-$GITHUB_REF_NAME-macos-arm64.zip.sha256" \
+            --title "skey $GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --generate-notes

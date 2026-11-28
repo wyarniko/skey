@@ -20,6 +20,19 @@ Version 0.2. Code structure and the exact behavior of every mode are described i
 
 The screenshots are rendered by `skey-probe render-*` on a synthetic desktop.
 
+## Install
+
+Download `skey-vX.Y.Z-macos-arm64.zip` from [Releases](https://github.com/wyarniko/skey/releases), unzip
+it and move `skey.app` to `/Applications`. Release builds are for Apple Silicon, ad-hoc signed and not
+notarized, so macOS blocks the first launch. Clear the quarantine flag once (or right-click the app →
+Open):
+
+```bash
+xattr -dr com.apple.quarantine /Applications/skey.app
+```
+
+Then grant Accessibility access when skey asks (see below).
+
 ## Build and run
 
 Requires macOS 13 or later and Xcode with Swift 6. On some machines a plain `swift` is not the Swift
