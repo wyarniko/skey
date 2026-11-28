@@ -22,7 +22,24 @@ The screenshots are rendered by `skey-probe render-*` on a synthetic desktop.
 
 ## Install
 
-Download `skey-vX.Y.Z-macos-arm64.zip` from [Releases](https://github.com/wyarniko/skey/releases), unzip
+With [Homebrew](https://brew.sh) (Homebrew 7 asks you to trust a third-party tap first):
+
+```bash
+brew tap wyarniko/tap
+```
+
+```bash
+brew trust --tap wyarniko/tap
+```
+
+```bash
+brew install --cask skey
+```
+
+The cask also links `skeyctl` into your PATH and clears the quarantine flag. Upgrade with
+`brew upgrade --cask skey`.
+
+Or by hand: download `skey-vX.Y.Z-macos-arm64.zip` from [Releases](https://github.com/wyarniko/skey/releases), unzip
 it and move `skey.app` to `/Applications`. Release builds are for Apple Silicon, ad-hoc signed and not
 notarized, so macOS blocks the first launch. Clear the quarantine flag once (or right-click the app →
 Open):
